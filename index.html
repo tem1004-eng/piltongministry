@@ -122,6 +122,18 @@ h1,h2,h3,.sound,.rule ol,.steps b,.mail{letter-spacing:0;word-spacing:0}
 .work .who,.work dt,.note{font-family:"Nanum Pen Script","Malgun Gothic",sans-serif;font-weight:400;letter-spacing:0;word-spacing:0;line-height:1.15}
 .work .who{font-size:32px}.work dt{font-size:29px}.note{font-size:30px}
 .sound span:last-child{white-space:nowrap}
+.ask .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(28px,6vw,88px)}
+form{display:grid;gap:6px}
+form>label{margin-top:12px}
+input,select,textarea{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--night);border-radius:8px;background:#fff;color:var(--night);font:inherit;letter-spacing:inherit}
+textarea{resize:vertical}
+.trap{position:absolute;left:-9999px}
+.agree{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:19px;line-height:1.45}
+.agree input{width:26px;min-height:26px;height:26px;margin:2px 0 0;padding:0;accent-color:var(--sea)}
+button{justify-self:start;min-height:56px;margin-top:16px;padding:4px 30px;border:0;border-radius:8px;background:var(--coral);color:var(--night);font:36px/1 "Nanum Pen Script","Malgun Gothic",sans-serif;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#f-result{min-height:1.6em;margin-top:10px}
+@media(max-width:860px){.ask .in{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -204,7 +216,7 @@ h1,h2,h3,.sound,.rule ol,.steps b,.mail{letter-spacing:0;word-spacing:0}
 <section class="band join" id="join"><div class="in">
  <div>
   <h2>필통에 함께 담길 분을 기다립니다</h2>
-  <p class="lead">필통미니스트리는 2027년 초 창립을 준비하고 있습니다. 궁금한 점이나 함께하고 싶은 마음을 메일로 보내 주세요.</p>
+  <p class="lead">필통미니스트리는 2027년 초 창립을 준비하고 있습니다. 궁금한 점이나 함께하고 싶은 마음을 아래 문의 칸이나 메일로 보내 주세요.</p>
   <a class="mail" href="mailto:tempusan@hanmail.net">tempusan@hanmail.net</a>
   <p class="note">후원 전에 알려 드립니다. 지금은 기부금 영수증을 발급할 수 없어 세액공제를 받으실 수 없습니다.</p>
  </div>
@@ -213,6 +225,21 @@ h1,h2,h3,.sound,.rule ol,.steps b,.mail{letter-spacing:0;word-spacing:0}
   <li><h3>재능으로 함께하기</h3><p>청소년 멘토, 찬양과 음향 봉사, 강의로 섬길 분</p></li>
   <li><h3>후원과 기도로 함께하기</h3><p>작은 교회와 청소년을 위한 무료 사역을 도울 분</p></li>
  </ul>
+</div></section>
+
+<section class="band ask" id="ask"><div class="in">
+ <div><h2>문의를 남겨 주세요</h2><p class="lead">남겨 주신 내용은 필통미니스트리 담당자가 읽고 연락드립니다.</p></div>
+ <form id="form">
+  <label for="f-name">이름</label><input id="f-name" name="name" maxlength="40" autocomplete="name" required>
+  <label for="f-contact">연락받을 전화번호나 메일</label><input id="f-contact" name="contact" maxlength="100" required>
+  <label for="f-kind">어떤 문의인가요?</label>
+  <select id="f-kind" name="kind"><option>목회지원</option><option>AI 연구개발</option><option>청소년사역</option><option>찬양지원</option><option>후원</option><option selected>기타</option></select>
+  <label for="f-message">내용</label><textarea id="f-message" name="message" rows="5" maxlength="2000" required></textarea>
+  <div class="trap" aria-hidden="true"><label for="f-website">비워 두세요</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+  <label class="agree" for="f-agree"><input type="checkbox" id="f-agree" required><span>개인정보 수집에 동의합니다. 문의에 답하기 위해 이름, 연락처, 내용을 받으며 1년 뒤 지웁니다. 동의하지 않으셔도 되지만, 그 경우 메일로 문의해 주세요.</span></label>
+  <button>문의 보내기</button>
+  <p id="f-result" role="status"></p>
+ </form>
 </div></section>
 </main>
 
@@ -235,6 +262,23 @@ h1,h2,h3,.sound,.rule ol,.steps b,.mail{letter-spacing:0;word-spacing:0}
   ['6월 말','돌아봅니다','시범 사역의 결과를 보고 유료 과정을 열지 결정합니다.','#2E9E6B'],
   ['7~12월','넓혀 갑니다','AI 실습 2회, 교회 출강 3회, 찬양팀 훈련 2팀, 청소년 캠프 1회','#F0563D']];
  document.getElementById('steps').innerHTML=steps.map(([w,t,d,c])=>`<li style="--c:${c}"><b>${w}</b><i></i><h3>${t}</h3><p>${d}</p></li>`).join('');
+
+ const API='https://script.google.com/macros/s/AKfycbzkZlRYZ5P2q-jQRjkn-Y_Y2QsnWxnG6awYJK_fzBexLxRrf15Gamd1lUTXn53QTYlF/exec';
+ const form=document.getElementById('form'),result=document.getElementById('f-result'),button=form.querySelector('button');
+ form.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const q=Object.fromEntries(new FormData(form));q.agree=document.getElementById('f-agree').checked;
+  button.disabled=true;result.textContent='보내고 있습니다…';
+  try{
+   // 머리글을 붙이지 않아야 구글 스크립트가 받습니다.
+   const out=await (await fetch(API,{method:'POST',body:JSON.stringify(q)})).json();
+   result.textContent=out.message;
+   if(out.ok)form.reset();
+  }catch(err){
+   result.textContent='문의를 보내지 못했습니다. 적으신 내용은 그대로 있습니다. tempusan@hanmail.net 으로 메일을 보내 주셔도 됩니다.';
+  }
+  button.disabled=false;
+ });
 }
 </script>
 </body>
